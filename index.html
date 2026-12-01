@@ -32,8 +32,8 @@
 	<link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" as="image" href="/assets/images/bg_main.avif" type="image/avif" media="(min-width: 901px)">
 	<link rel="preload" as="image" href="/assets/images/bg_main-1024.avif" type="image/avif" media="(max-width: 900px)">
-	<link rel="stylesheet" href="/assets/css/style.css?v=2">
-	<script src="/assets/js/main.js?v=2" defer></script>
+	<link rel="stylesheet" href="/assets/css/style.css?v=3">
+	<script src="/assets/js/main.js?v=3" defer></script>
 	<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Twintail Launcher","alternateName":"TTL","description":"Free, open-source launcher for downloading, managing and playing anime games on Windows and Linux.","applicationCategory":"GameApplication","operatingSystem":"Windows, Linux","url":"https://twintaillauncher.app/","downloadUrl":"https://twintaillauncher.app/#download","image":"https://twintaillauncher.app/assets/images/og-image.jpg","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"TwintailTeam","url":"https://github.com/TwintailTeam"}}</script>
 
 	<title>Twintail Launcher: your anime games, one launcher</title>
@@ -143,7 +143,7 @@
 	<section class="section--tight" aria-label="Project stats" data-live>
 		<div class="container">
 			<dl class="stats reveal">
-				<div class="stat"><dt class="label">Supported games</dt><dd class="num gradient-text odometer" data-stat="supported-games">11</dd></div>
+				<div class="stat"><dt class="label">Supported games</dt><dd class="num gradient-text odometer" data-stat="supported-games">–</dd></div>
 				<div class="stat"><dt class="label">Stars on GitHub</dt><dd class="num gradient-text odometer" data-stat="github-stars">625</dd></div>
 				<div class="stat"><dt class="label">Flathub installs/month</dt><dd class="num gradient-text odometer" data-stat="flathub-monthly">4.1k</dd></div>
 				<div class="stat"><dt class="label">Total Flathub installs</dt><dd class="num gradient-text odometer" data-stat="flathub-total">69k</dd></div>
@@ -204,53 +204,10 @@
 				<span class="ghost" aria-hidden="true">Games</span>
 				<span class="eyebrow"><span class="idx" aria-hidden="true">02</span>Game support</span>
 				<h2>Supported games</h2>
-				<p>Current HoYoverse and Kuro Games titles are supported, plus a few more.</p>
+				<p>Straight from the launcher's game manifests, so this list is always current.</p>
 			</header>
-			<div class="games-grid">
-				<div class="game-card reveal tilt" data-game="Genshin Impact">
-					<span class="ico" data-manifest="hk4e_global.json" aria-hidden="true">GI</span>
-					<div class="meta"><b>Genshin Impact</b><span>HoYoverse</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Honkai: Star Rail">
-					<span class="ico" data-manifest="hkrpg_global.json" aria-hidden="true">HSR</span>
-					<div class="meta"><b>Honkai: Star Rail</b><span>HoYoverse</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Honkai Impact 3rd">
-					<span class="ico" data-manifest="bh3_global.json" aria-hidden="true">HI3</span>
-					<div class="meta"><b>Honkai Impact 3rd</b><span>HoYoverse</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Zenless Zone Zero">
-					<span class="ico" data-manifest="nap_global.json" aria-hidden="true">ZZZ</span>
-					<div class="meta"><b>Zenless Zone Zero</b><span>HoYoverse</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Wuthering Waves">
-					<span class="ico" data-manifest="wuwa_global.json" aria-hidden="true">WW</span>
-					<div class="meta"><b>Wuthering Waves</b><span>Kuro Games</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Punishing: Gray Raven">
-					<span class="ico" data-manifest="pgr_global.json" aria-hidden="true">PGR</span>
-					<div class="meta"><b>Punishing: Gray Raven</b><span>Kuro Games</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Aether Gazer">
-					<span class="ico" data-manifest="aethergazer_global.json" aria-hidden="true">AG</span>
-					<div class="meta"><b>Aether Gazer</b><span>Xiamen Yongshi</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Arknights">
-					<span class="ico" data-manifest="arknights_global.json" aria-hidden="true">ARK</span>
-					<div class="meta"><b>Arknights</b><span>Hypergryph</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Arknights: Endfield">
-					<span class="ico" data-manifest="endfield_global.json" aria-hidden="true">AE</span>
-					<div class="meta"><b>Arknights: Endfield</b><span>Hypergryph</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="7DS: Grand Cross">
-					<span class="ico" data-manifest="sdsgc_global.json" aria-hidden="true">7DS</span>
-					<div class="meta"><b>7DS: Grand Cross</b><span>Netmarble</span></div>
-				</div>
-				<div class="game-card reveal tilt" data-game="Stella Sora">
-					<span class="ico" data-manifest="stellasora_global.json" aria-hidden="true">STS</span>
-					<div class="meta"><b>Stella Sora</b><span>Yostar</span></div>
-				</div>
+			<div class="games-grid reveal" role="list" aria-busy="true">
+				<noscript><p class="games-note">The game list is loaded from the <a href="https://github.com/TwintailTeam/game-manifests">game manifests</a> and needs JavaScript.</p></noscript>
 			</div>
 		</div>
 	</section>
@@ -412,7 +369,7 @@ inputs.twintail.packages.${pkgs.stdenv.hostPlatform.system}.default</code></pre>
 				</details>
 				<details class="faq-item reveal" name="faq">
 					<summary class="faq-q">What games does TTL support?<span class="chev"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#chevron"/></svg></span></summary>
-					<div class="faq-a">All current HoYoverse and Kuro Games titles, plus Aether Gazer, Arknights, Arknights: Endfield, The Seven Deadly Sins: Grand Cross and Stella Sora. See the <a href="#games">full list above</a>.</div>
+					<div class="faq-a">The <a href="#games">list above</a> is read from the launcher's own game manifests, so it always matches what TTL can install.</div>
 				</details>
 				<details class="faq-item reveal" name="faq">
 					<summary class="faq-q">Does TTL collect any data?<span class="chev"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#chevron"/></svg></span></summary>

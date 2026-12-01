@@ -33,16 +33,19 @@ npx serve .
 
 Locally, open `/privacy.html` (the production server maps `/privacy` to it).
 
-## Live numbers and game icons
+## Live data
 
-`.github/workflows/stats.yml` runs once a day and writes GitHub stars, Flathub installs and the latest
-release to `assets/data/stats.json`, which the page reads from its own origin. The numbers in the HTML
-are only fallbacks.
+`.github/workflows/stats.yml` runs once a day and writes GitHub stars and Flathub installs to
+`assets/data/stats.json`. The numbers in the HTML are only fallbacks.
 
-Game icons come from [game-manifests](https://github.com/TwintailTeam/game-manifests) at runtime: every
-`.game-card` with a `data-manifest` attribute gets its icon from that manifest, cached in the browser
-for a day, with the abbreviation as a fallback. The games count, the ticker and the hero demo follow the
-grid.
+The games list is built in the browser from [game-manifests](https://github.com/TwintailTeam/game-manifests):
+`repository.json` decides which games are shown, and each manifest supplies the name, region, latest
+version and icon. Nothing about individual games lives in this repo, so adding a game to the manifests
+adds it to the site. The result is cached in the browser for six hours. The games count, the ticker and
+the console `games` command all follow the rendered list. Only `readManifest` in `assets/js/main.js`
+knows the manifest format.
+
+The latest release tag and date come from the GitHub releases API, cached for an hour.
 
 ## Adding a sponsor
 

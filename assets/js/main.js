@@ -376,9 +376,148 @@
 	var yr = $("#year");
 	if (yr) yr.textContent = String(new Date().getFullYear());
 
+	/* ---- small fetch and cache helpers ---- */
+	var readCache = function (key, maxAgeMs) {
+		try {
+			var cached = JSON.parse(localStorage.getItem(key) || "null");
+			if (cached && Date.now() - cached.savedAt < maxAgeMs) return cached.data;
+		} catch (e) {}
+		return null;
+	};
+	var writeCache = function (key, data) {
+		try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data })); } catch (e) {}
+	};
+	var fetchJson = function (url) {
+		return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
+			if (!res.ok) throw new Error("Request failed: " + res.status);
+			return res.json();
+		});
+	};
+	var within = function (promise, ms, fallback) {
+		return Promise.race([promise, new Promise(function (resolve) { setTimeout(function () { resolve(fallback); }, ms); })]);
+	};
+
+	/* ---- supported games, read from TwintailTeam/game-manifests ----
+	   The list, names, versions and icons come from the same manifests the launcher
+	   uses, so a game added or removed there shows up here without touching the site.
+	   readManifest is the only part that knows the manifest format; everything after
+	   it works on the small summary it returns. Summaries are cached for six hours,
+	   and only when every manifest loaded, so one failed request never sticks. */
+	var gameSource = {
+		base: "https://raw.githubusercontent.com/TwintailTeam/game-manifests/main/",
+		index: "repository.json",
+		cacheKey: "ttl-games-v1",
+		maxAge: 6 * 60 * 60 * 1000
+	};
+	var readManifest = function (id, data) {
+		if (!data || typeof data.display_name !== "string" || !data.display_name.trim()) return null;
+		var versions = Array.isArray(data.game_versions) ? data.game_versions : [];
+		var latest = versions.filter(function (v) { return v && v.metadata && v.metadata.version === data.latest_version; })[0] || versions[0];
+		// "GenshinImpact (Global)" -> name "GenshinImpact", region "Global"
+		var parts = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(data.display_name);
+		return {
+			id: id,
+			name: (parts ? parts[1] : data.display_name).trim(),
+			region: parts ? parts[2].trim() : "",
+			version: typeof data.latest_version === "string" ? data.latest_version : "",
+			icon: (data.assets && data.assets.game_icon) || (latest && latest.assets && latest.assets.game_icon) || ""
+		};
+	};
+	var fetchGames = function () {
+		return fetchJson(gameSource.base + gameSource.index).then(function (repository) {
+			var ids = repository && Array.isArray(repository.manifests) ? repository.manifests : [];
+			return Promise.all(ids.map(function (id) {
+				return fetchJson(gameSource.base + encodeURIComponent(id))
+					.then(function (data) { return readManifest(id, data); })
+					.catch(function () { return null; });
+			}));
+		}).then(function (results) {
+			var list = results.filter(Boolean);
+			if (list.length && list.length === results.length) writeCache(gameSource.cacheKey, list);
+			return list;
+		});
+	};
+	var loadGames = function () {
+		var fresh = readCache(gameSource.cacheKey, gameSource.maxAge);
+		if (fresh) return Promise.resolve(fresh);
+		var stale = readCache(gameSource.cacheKey, Infinity) || [];
+		return fetchGames()
+			.then(function (list) { return list.length ? list : stale; })
+			.catch(function () { return stale; });
+	};
+
+	var gameBadge = function (name) {
+		var caps = name.match(/[A-Z0-9]/g) || [];
+		return (caps.length > 1 ? caps.join("") : name).slice(0, 3).toUpperCase();
+	};
+	var gameCard = function (game, i) {
+		var card = document.createElement("div");
+		card.className = "game-card tilt is-new";
+		card.setAttribute("role", "listitem");
+		card.style.setProperty("--i", String(i));
+		card.dataset.game = game.name;
+		card.addEventListener("animationend", function (e) { if (e.animationName === "cardIn") card.classList.remove("is-new"); });
+		var ico = document.createElement("span");
+		ico.className = "ico";
+		ico.setAttribute("aria-hidden", "true");
+		ico.textContent = gameBadge(game.name);
+		var meta = document.createElement("div");
+		meta.className = "meta";
+		var title = document.createElement("b");
+		title.textContent = game.name;
+		var sub = document.createElement("span");
+		sub.textContent = [game.region, game.version && "v" + game.version].filter(Boolean).join(" · ");
+		meta.appendChild(title);
+		meta.appendChild(sub);
+		card.appendChild(ico);
+		card.appendChild(meta);
+		return card;
+	};
+	// Swaps the text badge for the manifest icon once it has loaded; keeps the badge if it fails.
+	var loadIcon = function (card, url) {
+		if (!url) return Promise.resolve();
+		return new Promise(function (resolve) {
+			var img = new Image();
+			img.alt = "";
+			img.decoding = "async";
+			img.referrerPolicy = "no-referrer";
+			img.addEventListener("load", function () {
+				var ico = $(".ico", card);
+				ico.textContent = "";
+				ico.appendChild(img);
+				resolve();
+			}, { once: true });
+			img.addEventListener("error", function () { resolve(); }, { once: true });
+			img.src = url;
+		});
+	};
+
+	var gamesGrid = $(".games-grid");
+	var games = gamesGrid && window.fetch ? loadGames() : Promise.resolve([]);
+	// Resolves with the rendered cards (possibly none), so other parts of the page can follow the grid.
+	var gameCards = games.then(function (list) {
+		if (!gamesGrid) return [];
+		gamesGrid.textContent = "";
+		gamesGrid.removeAttribute("aria-busy");
+		if (!list.length) {
+			var note = document.createElement("p");
+			note.className = "games-note";
+			note.innerHTML = 'The game list could not be loaded right now. See the <a href="https://github.com/TwintailTeam/game-manifests" target="_blank" rel="noopener">game manifests</a> for every supported game.';
+			gamesGrid.appendChild(note);
+			return [];
+		}
+		var cards = list.map(gameCard);
+		cards.forEach(function (card) { gamesGrid.appendChild(card); });
+		return cards;
+	});
+	// Icons settle (load or fail) before the ticker copies them, capped so a slow host never holds it up.
+	var iconsSettled = Promise.all([games, gameCards]).then(function (r) {
+		return within(Promise.all(r[1].map(function (card, i) { return loadIcon(card, r[0][i].icon); })), 4000);
+	});
+
 	/* ---- project stats ----
-	   The daily workflow writes assets/data/stats.json (same origin, no third-party
-	   calls from the browser). The numbers in the HTML are only fallbacks. */
+	   The daily workflow writes assets/data/stats.json. The numbers in the HTML are
+	   only fallbacks. */
 	var compact = function (value) {
 		var n = Number(value);
 		if (!isFinite(n)) return null;
@@ -406,22 +545,35 @@
 			time.textContent = time.title;
 		}
 	};
-	setStat("supported-games", $$(".games-grid .game-card").length || null);
-	var statsReady = !window.fetch || !$("[data-stat]") ? Promise.resolve() : Promise.race([
+	var gamesCounted = gameCards.then(function (cards) { setStat("supported-games", cards.length || null); });
+	var projectStats = !window.fetch || !$("[data-stat]") ? Promise.resolve() : within(
 		fetch("/assets/data/stats.json", { cache: "no-cache", headers: { Accept: "application/json" } })
 			.then(function (res) { if (!res.ok) throw new Error("stats " + res.status); return res.json(); })
 			.then(function (s) {
 				setStat("github-stars", compact(s.githubStars));
 				setStat("flathub-monthly", compact(s.flathubMonthlyInstalls));
 				setStat("flathub-total", compact(s.flathubTotalInstalls));
-				if (s.latestRelease) setRelease(s.latestRelease.tag, s.latestRelease.publishedAt);
 			})
 			.catch(function () { /* keep the fallback numbers from the HTML */ }),
-		new Promise(function (resolve) { setTimeout(resolve, 2500); })
-	]);
+		2500
+	);
+	var statsReady = Promise.all([projectStats, within(gamesCounted, 4000)]);
+
+	/* ---- latest release, straight from GitHub, cached for an hour ---- */
+	if (window.fetch && $('[data-stat="release-tag"]')) {
+		var releaseKey = "ttl-release-v1";
+		var release = readCache(releaseKey, 60 * 60 * 1000);
+		(release ? Promise.resolve(release) : fetchJson("https://api.github.com/repos/TwintailTeam/TwintailLauncher/releases/latest").then(function (r) {
+			var rel = { tag: r && r.tag_name, publishedAt: r && r.published_at };
+			if (rel.tag) writeCache(releaseKey, rel);
+			return rel;
+		}))
+			.then(function (rel) { setRelease(rel.tag, rel.publishedAt); })
+			.catch(function () { /* keep the generic text */ });
+	}
 
 	/* ---- odometer stats: digits roll into place the first time they are seen ----
-	   Built only after stats.json has been applied, so they roll to the real numbers. */
+	   Built only after stats.json and the game count are in, so they roll to the real numbers. */
 	var odometers = $$(".odometer");
 	if (odometers.length && !reduceMotion && "IntersectionObserver" in window) {
 		var buildOdometer = function (el) {
@@ -487,71 +639,6 @@
 		fpsIO.observe(fps);
 	}
 
-	/* ---- game icons from the official manifests ----
-	   Icons are looked up in TwintailTeam/game-manifests at runtime and cached for a
-	   day. The text badge stays if a manifest or icon host is unavailable. Resolves
-	   once every icon has loaded or failed, so the ticker can mirror the grid. */
-	var readCache = function (key, maxAgeMs) {
-		try {
-			var cached = JSON.parse(localStorage.getItem(key) || "null");
-			if (cached && Date.now() - cached.savedAt < maxAgeMs) return cached.data;
-		} catch (e) {}
-		return null;
-	};
-	var writeCache = function (key, data) {
-		try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data })); } catch (e) {}
-	};
-	var fetchJson = function (url) {
-		return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
-			if (!res.ok) throw new Error("Request failed: " + res.status);
-			return res.json();
-		});
-	};
-	var manifestBaseUrl = "https://raw.githubusercontent.com/TwintailTeam/game-manifests/main/";
-	var loadGameIcons = function () {
-		var badges = $$("[data-manifest]");
-		if (!badges.length || !window.fetch) return Promise.resolve();
-		var cacheKey = "ttl-game-icons-v2";
-		var cached = readCache(cacheKey, 24 * 60 * 60 * 1000) || {};
-		var nextCache = Object.assign({}, cached);
-		return fetchJson(manifestBaseUrl + "repository.json")
-			.then(function (repository) { return Array.isArray(repository.manifests) ? new Set(repository.manifests) : null; })
-			.catch(function () { return null; })
-			.then(function (available) {
-				return Promise.all(badges.map(function (badge) {
-					var manifest = badge.dataset.manifest;
-					if (!manifest || (available && !available.has(manifest))) return null;
-					var urlPromise = cached[manifest] ? Promise.resolve(cached[manifest]) : fetchJson(manifestBaseUrl + manifest).then(function (data) {
-						// The icon lives on a per-version entry; prefer the latest_version
-						// match, otherwise fall back to the first version listed.
-						var versions = data && Array.isArray(data.game_versions) ? data.game_versions : [];
-						var preferred = versions.filter(function (v) { return v && v.metadata && v.metadata.version === data.latest_version; })[0] || versions[0];
-						var url = preferred && preferred.assets && preferred.assets.game_icon;
-						if (url) nextCache[manifest] = url;
-						return url;
-					});
-					return urlPromise.then(function (iconUrl) {
-						if (!iconUrl) return null;
-						return new Promise(function (resolve) {
-							var img = new Image();
-							img.alt = "";
-							img.decoding = "async";
-							img.referrerPolicy = "no-referrer";
-							img.addEventListener("load", function () {
-								badge.textContent = "";
-								badge.appendChild(img);
-								resolve();
-							}, { once: true });
-							img.addEventListener("error", function () { resolve(); }, { once: true });
-							img.src = iconUrl;
-						});
-					}).catch(function () { /* keep the text badge */ });
-				}));
-			})
-			.then(function () { writeCache(cacheKey, nextCache); });
-	};
-	var iconsSettled = Promise.race([loadGameIcons(), new Promise(function (resolve) { setTimeout(resolve, 4000); })]);
-
 	/* ---- game ticker built from the games grid ----
 	   Every pill is its own small element with its own transform animation, all
 	   started at the same moment. Small layers stay on the compositor in every
@@ -560,8 +647,8 @@
 	   Pills are laid out once the grid's icons have settled, so widths never
 	   change while they move. */
 	var ticker = $(".ticker");
-	var cards = $$(".game-card");
-	if (ticker && cards.length) {
+	if (ticker) {
+		var tickerCards = [];
 		var GAP = 14, SPEED = 0.045; // px per ms
 		var tickerAnims = [];
 		var tickerLive = true;
@@ -588,7 +675,7 @@
 			ticker.textContent = "";
 			var vw = ticker.clientWidth || window.innerWidth;
 			var start = document.timeline ? document.timeline.currentTime : null;
-			[cards, cards.slice().reverse()].forEach(function (list, r) {
+			[tickerCards, tickerCards.slice().reverse()].forEach(function (list, r) {
 				var row = document.createElement("div");
 				row.className = "ticker-row";
 				ticker.appendChild(row);
@@ -626,7 +713,9 @@
 			tickerLive = on;
 			tickerAnims.forEach(function (a) { if (on) a.play(); else a.pause(); });
 		};
-		Promise.all([iconsSettled, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function () {
+		Promise.all([gameCards, iconsSettled, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function (r) {
+			tickerCards = r[0];
+			if (!tickerCards.length) return;
 			buildTicker();
 			var lastW = window.innerWidth, tickerResize = 0;
 			window.addEventListener("resize", function () {
@@ -835,7 +924,8 @@
 				el.style.setProperty("--ry", "0deg");
 			});
 		};
-		$$(".feature.tilt, .game-card.tilt").forEach(function (el) { bindTilt(el, 5); });
+		$$(".feature.tilt").forEach(function (el) { bindTilt(el, 5); });
+		gameCards.then(function (cards) { cards.forEach(function (el) { bindTilt(el, 5); }); });
 		$$(".shot.tilt").forEach(function (el) { bindTilt(el, 3); });
 		var heroShot = $(".hero-shot");
 		if (heroShot && window.innerWidth > 920) bindTilt(heroShot, 4);
@@ -1165,8 +1255,8 @@
 	}
 
 	/* ---- games: a highlight wave runs across the grid while it is on screen ---- */
-	var grid = $(".games-grid");
-	if (grid && cards.length && !reduceMotion && "IntersectionObserver" in window) {
+	if (gamesGrid && !reduceMotion && "IntersectionObserver" in window) gameCards.then(function (cards) {
+		if (!cards.length) return;
 		var waveTimer = 0;
 		var wave = function () {
 			cards.forEach(function (card, i) {
@@ -1180,8 +1270,8 @@
 		new IntersectionObserver(function (entries) {
 			clearInterval(waveTimer);
 			if (entries[0].isIntersecting) { wave(); waveTimer = setInterval(wave, 5200); }
-		}, { threshold: 0.3 }).observe(grid);
-	}
+		}, { threshold: 0.3 }).observe(gamesGrid);
+	});
 
 	/* ---- sparks on primary clicks ---- */
 	if (!reduceMotion && Element.prototype.animate) {

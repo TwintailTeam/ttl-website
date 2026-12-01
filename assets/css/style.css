@@ -519,9 +519,10 @@ html.js .ticker { min-height: 140px; }
 	padding: 8px 18px; border-radius: 999px;
 	border: 1px solid var(--border); background: var(--surface);
 	font-size: .9rem; font-weight: 600; color: var(--muted); white-space: nowrap;
+	width: max-content; /* absolutely placed near the edge, so keep the width it was measured at */
 }
 .tick:has(img) { padding-left: 8px; }
-.tick img { width: 28px; height: 28px; border-radius: 8px; background: var(--bg-soft); }
+.tick img { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--bg-soft); }
 
 /* ---------- shared card motion: tilt, lift, spotlight ---------- */
 .tilt {
@@ -570,6 +571,12 @@ html.js .ticker { min-height: 140px; }
 }
 .game-card .meta b { display: block; font-weight: 650; font-size: 1rem; }
 .game-card .meta span { color: var(--faint); font-size: .82rem; }
+.games-grid[aria-busy="true"] { min-height: 260px; }
+.games-note { grid-column: 1 / -1; margin: 0; padding: 24px; text-align: center; color: var(--faint); }
+@media (prefers-reduced-motion: no-preference) {
+	.game-card.is-new { animation: cardIn .6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+}
+@keyframes cardIn { from { opacity: 0; translate: 0 12px; } }
 
 /* ---------- features ---------- */
 .features-grid {

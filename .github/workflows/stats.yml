@@ -45,13 +45,6 @@ jobs:
           monthly="$(jq '.installs_last_month' <<<"$flathub_json")"
           total="$(jq '.installs_total' <<<"$flathub_json")"
 
-          release_json="$(curl -fsSL \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            https://api.github.com/repos/TwintailTeam/TwintailLauncher/releases/latest)"
-          release_tag="$(jq -r '.tag_name' <<<"$release_json")"
-          release_date="$(jq -r '.published_at' <<<"$release_json")"
-
           # Bail out if any value is missing/non-numeric so we never overwrite
           # good data with nulls when an upstream API hiccups.
           for v in "$stars" "$monthly" "$total"; do
@@ -59,9 +52,6 @@ jobs:
               ''|*[!0-9]*) echo "Invalid stat value: '$v'" >&2; exit 1 ;;
             esac
           done
-          case "$release_tag" in
-            ''|null|*[!A-Za-z0-9._-]*) echo "Invalid release tag: '$release_tag'" >&2; exit 1 ;;
-          esac
 
           updated="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           mkdir -p assets/data
@@ -70,13 +60,10 @@ jobs:
             --argjson monthly "$monthly" \
             --argjson total "$total" \
             --arg updated "$updated" \
-            --arg tag "$release_tag" \
-            --arg published "$release_date" \
             '{
               githubStars: $stars,
               flathubMonthlyInstalls: $monthly,
               flathubTotalInstalls: $total,
-              latestRelease: { tag: $tag, publishedAt: $published },
               updatedAt: $updated
             }' > assets/data/stats.json
 
