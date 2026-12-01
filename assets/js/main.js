@@ -487,47 +487,92 @@
 		fpsIO.observe(fps);
 	}
 
-	/* ---- game icons: fall back to the text badge if an icon file is missing ---- */
-	var dropBroken = function (img) {
-		var gone = function () { img.remove(); };
-		if (img.complete && img.naturalWidth === 0) gone();
-		else img.addEventListener("error", gone, { once: true });
+	/* ---- game icons from the official manifests ----
+	   Icons are looked up in TwintailTeam/game-manifests at runtime and cached for a
+	   day. The text badge stays if a manifest or icon host is unavailable. Resolves
+	   once every icon has loaded or failed, so the ticker can mirror the grid. */
+	var readCache = function (key, maxAgeMs) {
+		try {
+			var cached = JSON.parse(localStorage.getItem(key) || "null");
+			if (cached && Date.now() - cached.savedAt < maxAgeMs) return cached.data;
+		} catch (e) {}
+		return null;
 	};
-	$$(".game-card .ico img").forEach(dropBroken);
+	var writeCache = function (key, data) {
+		try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: data })); } catch (e) {}
+	};
+	var fetchJson = function (url) {
+		return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
+			if (!res.ok) throw new Error("Request failed: " + res.status);
+			return res.json();
+		});
+	};
+	var manifestBaseUrl = "https://raw.githubusercontent.com/TwintailTeam/game-manifests/main/";
+	var loadGameIcons = function () {
+		var badges = $$("[data-manifest]");
+		if (!badges.length || !window.fetch) return Promise.resolve();
+		var cacheKey = "ttl-game-icons-v2";
+		var cached = readCache(cacheKey, 24 * 60 * 60 * 1000) || {};
+		var nextCache = Object.assign({}, cached);
+		return fetchJson(manifestBaseUrl + "repository.json")
+			.then(function (repository) { return Array.isArray(repository.manifests) ? new Set(repository.manifests) : null; })
+			.catch(function () { return null; })
+			.then(function (available) {
+				return Promise.all(badges.map(function (badge) {
+					var manifest = badge.dataset.manifest;
+					if (!manifest || (available && !available.has(manifest))) return null;
+					var urlPromise = cached[manifest] ? Promise.resolve(cached[manifest]) : fetchJson(manifestBaseUrl + manifest).then(function (data) {
+						// The icon lives on a per-version entry; prefer the latest_version
+						// match, otherwise fall back to the first version listed.
+						var versions = data && Array.isArray(data.game_versions) ? data.game_versions : [];
+						var preferred = versions.filter(function (v) { return v && v.metadata && v.metadata.version === data.latest_version; })[0] || versions[0];
+						var url = preferred && preferred.assets && preferred.assets.game_icon;
+						if (url) nextCache[manifest] = url;
+						return url;
+					});
+					return urlPromise.then(function (iconUrl) {
+						if (!iconUrl) return null;
+						return new Promise(function (resolve) {
+							var img = new Image();
+							img.alt = "";
+							img.decoding = "async";
+							img.referrerPolicy = "no-referrer";
+							img.addEventListener("load", function () {
+								badge.textContent = "";
+								badge.appendChild(img);
+								resolve();
+							}, { once: true });
+							img.addEventListener("error", function () { resolve(); }, { once: true });
+							img.src = iconUrl;
+						});
+					}).catch(function () { /* keep the text badge */ });
+				}));
+			})
+			.then(function () { writeCache(cacheKey, nextCache); });
+	};
+	var iconsSettled = Promise.race([loadGameIcons(), new Promise(function (resolve) { setTimeout(resolve, 4000); })]);
 
 	/* ---- game ticker built from the games grid ----
 	   Every pill is its own small element with its own transform animation, all
 	   started at the same moment. Small layers stay on the compositor in every
 	   browser, so the rows glide without hitches (one huge sliding strip does not:
 	   Firefox only pre-renders part of a very wide layer and stalls to redraw it).
-	   Pills are laid out once their icons have settled, so widths never change
-	   while they move. */
+	   Pills are laid out once the grid's icons have settled, so widths never
+	   change while they move. */
 	var ticker = $(".ticker");
 	var cards = $$(".game-card");
 	if (ticker && cards.length) {
 		var GAP = 14, SPEED = 0.045; // px per ms
 		var tickerAnims = [];
 		var tickerLive = true;
-		var iconOk = {};
-		var settleIcons = Promise.all(cards.map(function (card) {
-			var icon = $(".ico img", card);
-			var src = icon && icon.getAttribute("src");
-			if (!src) return Promise.resolve();
-			return new Promise(function (resolve) {
-				var probe = new Image();
-				probe.onload = function () { iconOk[src] = true; resolve(); };
-				probe.onerror = function () { resolve(); };
-				probe.src = src;
-				setTimeout(resolve, 4000);
-			});
-		}));
 		var makeTick = function (card) {
 			var tick = document.createElement("span");
 			tick.className = "tick";
 			var icon = $(".ico img", card);
 			var src = icon && icon.getAttribute("src");
-			if (src && iconOk[src]) {
+			if (src) {
 				var img = document.createElement("img");
+				img.referrerPolicy = "no-referrer";
 				img.src = src;
 				img.alt = "";
 				img.width = 28;
@@ -581,7 +626,7 @@
 			tickerLive = on;
 			tickerAnims.forEach(function (a) { if (on) a.play(); else a.pause(); });
 		};
-		Promise.all([settleIcons, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function () {
+		Promise.all([iconsSettled, document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()]).then(function () {
 			buildTicker();
 			var lastW = window.innerWidth, tickerResize = 0;
 			window.addEventListener("resize", function () {

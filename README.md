@@ -15,10 +15,7 @@ A fully static, dependency-free site (no framework, no build step):
   screenshot lightbox, ribbon background, hero launcher demo, odometer stats, typing install
   commands, console (Ctrl + \`)
 - `assets/images/icons.svg`: icon sprite, used as `<svg class="i"><use href="/assets/images/icons.svg#copy"/></svg>`
-- `assets/images/games/`: game icons, refreshed daily from the game manifests
 - `assets/fonts/`: Inter (variable, Latin subset), SIL Open Font License
-- `scripts/fetch_game_icons.py`: downloads the game icons used on the page (run by the stats workflow)
-- `deploy/`: example nginx and Caddy configs (routing, security headers, caching)
 
 All animation respects `prefers-reduced-motion` and pauses when off-screen or in a background tab.
 
@@ -34,29 +31,18 @@ python -m http.server 5173
 npx serve .
 ```
 
-`/privacy` only resolves with a server that maps it to `privacy.html` (see `deploy/`); locally, open
-`/privacy.html`.
+Locally, open `/privacy.html` (the production server maps `/privacy` to it).
 
 ## Live numbers and game icons
 
-`.github/workflows/stats.yml` runs once a day. It writes GitHub stars, Flathub installs and the latest
-release to `assets/data/stats.json` (and bails out instead of writing if a value looks wrong), then runs
-`scripts/fetch_game_icons.py` to save one 96×96 WebP icon per `data-manifest` entry in
-`assets/images/games/`, and commits both. The page reads `stats.json` from its own origin on load; the
-numbers in the HTML are only fallbacks.
+`.github/workflows/stats.yml` runs once a day and writes GitHub stars, Flathub installs and the latest
+release to `assets/data/stats.json`, which the page reads from its own origin. The numbers in the HTML
+are only fallbacks.
 
-To fetch the icons by hand (Python 3.10+, Pillow):
-
-```bash
-python3 scripts/fetch_game_icons.py
-```
-
-## Adding a game
-
-Copy a `.game-card` block in `index.html`, set `data-game`, the `data-manifest` file name and the
-fallback abbreviation, and point the `<img>` at `/assets/images/games/<manifest name>.webp`. The next
-refresh downloads the icon; until then the abbreviation shows. The games count and the ticker update
-on their own.
+Game icons come from [game-manifests](https://github.com/TwintailTeam/game-manifests) at runtime: every
+`.game-card` with a `data-manifest` attribute gets its icon from that manifest, cached in the browser
+for a day, with the abbreviation as a fallback. The games count, the ticker and the hero demo follow the
+grid.
 
 ## Adding a sponsor
 
@@ -77,10 +63,3 @@ least 2× the displayed height: 72 px, 46 px and 26 px) and add a card to the ri
 
 Check each sponsor's brand guidelines and any wording their programme requires. The SignPath
 Foundation, for example, requires the "Code signing policy" text shown under the sponsors.
-
-## Deploying
-
-Upload the repository contents (without `.github/`, `scripts/` and `deploy/`) to the web root.
-`deploy/nginx.conf` and `deploy/Caddyfile` show the expected setup: `/privacy` mapped to
-`privacy.html`, `404.html` as the error page, long caching for `/assets/` and a strict
-Content-Security-Policy (the site has no inline scripts or styles).
