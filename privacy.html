@@ -6,7 +6,7 @@
 	<meta name="color-scheme" content="dark">
 	<meta name="theme-color" content="#7c3aed">
 	<meta name="description" content="Twintail Launcher privacy policy. We collect no telemetry and log no data, and never will.">
-	<meta name="author" content="TwintailTeam & Contributors">
+	<meta name="author" content="TwintailTeam &amp; Contributors">
 	<meta name="robots" content="index, follow">
 
 	<meta property="og:type" content="website">
@@ -14,9 +14,8 @@
 	<meta property="og:title" content="Twintail Launcher - Privacy">
 	<meta property="og:description" content="Twintail Launcher privacy policy. We collect no telemetry and log no data, and never will.">
 	<meta property="og:url" content="https://twintaillauncher.app/privacy">
-	<meta property="og:image" content="https://twintaillauncher.app/assets/images/og-image.png">
-	<meta property="og:image:secure_url" content="https://twintaillauncher.app/assets/images/og-image.png">
-	<meta property="og:image:type" content="image/png">
+	<meta property="og:image" content="https://twintaillauncher.app/assets/images/og-image.jpg">
+	<meta property="og:image:type" content="image/jpeg">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
 	<meta property="og:image:alt" content="Twintail Launcher preview showing the launcher interface.">
@@ -24,23 +23,29 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="Twintail Launcher - Privacy">
 	<meta name="twitter:description" content="Twintail Launcher privacy policy. We collect no telemetry and log no data, and never will.">
-	<meta name="twitter:image" content="https://twintaillauncher.app/assets/images/og-image.png">
+	<meta name="twitter:image" content="https://twintaillauncher.app/assets/images/og-image.jpg">
 	<meta name="twitter:image:alt" content="Twintail Launcher preview showing the launcher interface.">
 
 	<link rel="canonical" href="https://twintaillauncher.app/privacy">
-	<link rel="icon" href="assets/images/site-icon.png" type="image/png" sizes="512x512">
-	<link rel="apple-touch-icon" href="assets/images/site-icon.png">
-	<link rel="stylesheet" href="assets/css/style.css">
+	<link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+	<link rel="icon" href="/assets/images/icon-192.png" sizes="192x192" type="image/png">
+	<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+	<link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="/assets/css/style.css?v=2">
+	<script src="/assets/js/main.js?v=2" defer></script>
 
 	<title>Twintail Launcher - Privacy</title>
 </head>
 <body>
+	<a class="skip-link" href="#main">Skip to content</a>
+	<canvas class="sky" aria-hidden="true"></canvas>
+	<div class="scroll-progress" aria-hidden="true"></div>
 
 	<!-- ============ NAV ============ -->
 	<header class="nav scrolled">
 		<div class="container">
 			<a class="brand" href="/">
-				<img src="assets/images/logo.png" alt="Twintail Launcher logo">
+				<img src="/assets/images/logo-32.webp" srcset="/assets/images/logo-64.webp 2x" alt="" width="30" height="30">
 				<span><span class="gradient-text">Twintail</span> Launcher</span>
 			</a>
 			<nav class="nav-links" aria-label="Primary">
@@ -54,36 +59,39 @@
 			<div class="nav-actions">
 				<a class="btn btn-primary btn-sm" href="/#download">Download</a>
 			</div>
-			<button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-			</button>
+			<button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#menu"/></svg></button>
 		</div>
 	</header>
-	<div class="mobile-menu">
+	<nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
 		<a class="link" href="/#features">Features</a>
 		<a class="link" href="/#games">Games</a>
 		<a class="link" href="/#screenshots">Screenshots</a>
 		<a class="link" href="/#download">Download</a>
 		<a class="link" href="/#faq">FAQ</a>
 		<a class="link" href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a>
+		<a class="link" href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener">Discord</a>
 		<a class="btn btn-primary" href="/#download">Download</a>
-	</div>
+	</nav>
 
-	<!-- ============ CONTENT ============ -->
+	<main id="main" tabindex="-1">
 	<section class="section">
 		<div class="container">
-			<div class="prose">
+			<article class="prose">
 				<span class="eyebrow">Privacy</span>
 				<h1>Privacy Policy</h1>
-				<p class="updated">Last updated: 2026</p>
+				<p class="updated">Last updated: <time datetime="2026-12-01">December 1, 2026</time></p>
 
-				<p>Twintail Launcher ("TTL", "the launcher", "we") is built with privacy as a first principle. This page explains, plainly, what the launcher does and does not do with your data.</p>
+				<p>Twintail Launcher ("TTL", "the launcher", "we") is built with privacy as a first principle. This page explains, plainly, what the launcher and this website do and do not do with your data.</p>
 
 				<h2>What we collect</h2>
 				<p>Nothing. The launcher does not collect or log telemetry, analytics, usage statistics or any other type of personal data. Your installed games, settings and play activity stay entirely on your own machine.</p>
 
 				<h2>Network connections</h2>
 				<p>To download and update games the launcher connects to the relevant game distribution servers and to our public manifest repositories. These connections are necessary to fetch files and version information; we do not attach any personally identifying data to them.</p>
+
+				<h2>This website</h2>
+				<p>twintaillauncher.app uses no cookies, no analytics and no tracking scripts, and it does not load fonts, images or scripts from third parties. Project numbers such as GitHub stars and Flathub installs are refreshed once a day on our side and served from this site, so your browser never contacts those services. Links to GitHub, Discord, Flathub and our donation platforms only take you there when you click them.</p>
+				<p>Like any web server, the server hosting this site may keep standard access logs (IP address, time and requested page) for a short period, used only to keep the site running and secure.</p>
 
 				<h2>Third-party games</h2>
 				<p>Games installed and launched through TTL are developed and operated by their respective publishers. Those games may collect information according to their own privacy policies. That data collection is outside our control and is not something the launcher manages or has access to.</p>
@@ -93,24 +101,26 @@
 
 				<h2>Questions</h2>
 				<p>If you have any questions about this policy, reach out via our <a href="https://github.com/TwintailTeam/TwintailLauncher/issues" target="_blank" rel="noopener">GitHub issues</a> or our <a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener">Discord server</a>.</p>
-			</div>
+			</article>
 		</div>
 	</section>
+	</main>
 
 	<!-- ============ FOOTER ============ -->
 	<footer class="footer">
 		<div class="container">
 			<div class="footer-grid">
 				<div>
-					<div class="brand"><img src="assets/images/logo.png" alt="Twintail Launcher logo"><span><span class="gradient-text">Twintail</span> Launcher</span></div>
+					<div class="brand"><img src="/assets/images/logo-32.webp" srcset="/assets/images/logo-64.webp 2x" alt="" width="30" height="30"><span><span class="gradient-text">Twintail</span> Launcher</span></div>
 					<p>A free, open-source, multi-platform launcher for your anime games. No accounts, no telemetry.</p>
 					<div class="footer-socials">
-						<a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.89-.01 3.29 0 .32.21.7.82.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg></a>
-						<a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.4a14 14 0 0 1 4.3 1.4A13.6 13.6 0 0 0 4.5 4.8 14 14 0 0 1 8.8 3.4L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.7 8.9-.1 13.3.3 17.6a20 20 0 0 0 6 3l.8-1.2c-.7-.3-1.4-.6-2-1l.5-.4a14.3 14.3 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l.8 1.2a20 20 0 0 0 6-3c.5-5-.8-9.4-2.8-13.2zM8.4 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></a>
+						<a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener" aria-label="GitHub"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#github"/></svg></a>
+						<a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener" aria-label="Discord"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#discord"/></svg></a>
+						<button class="console-open" type="button" aria-label="Open the TTL console" title="Console (Ctrl + `)"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#terminal"/></svg></button>
 					</div>
 				</div>
 				<div>
-					<h5>Product</h5>
+					<h2 class="footer-h">Product</h2>
 					<ul>
 						<li><a href="/#features">Features</a></li>
 						<li><a href="/#games">Games</a></li>
@@ -119,7 +129,7 @@
 					</ul>
 				</div>
 				<div>
-					<h5>Resources</h5>
+					<h2 class="footer-h">Resources</h2>
 					<ul>
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a></li>
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher/issues" target="_blank" rel="noopener">Report a bug</a></li>
@@ -128,19 +138,28 @@
 					</ul>
 				</div>
 				<div>
-					<h5>Legal</h5>
+					<h2 class="footer-h">Legal</h2>
 					<ul>
 						<li><a href="/privacy">Privacy Policy</a></li>
+						<li><a href="/#code-signing-policy">Code signing policy</a></li>
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher/blob/stable/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
 					</ul>
 				</div>
 			</div>
 			<div class="footer-bottom">
-				<a href="https://github.com/TwintailTeam" target="_blank" rel="noopener">TwintailTeam</a> &amp; Contributors &copy; <span id="year">2026</span> - Made with care for the community
+				<a href="https://github.com/TwintailTeam" target="_blank" rel="noopener">TwintailTeam</a> &amp; Contributors &copy; <span id="year">2026</span> · Made with 💜 for the community
 			</div>
 		</div>
 	</footer>
 
-	<script src="assets/js/main.js"></script>
+	<dialog class="console" id="console" aria-label="TTL console">
+		<div class="console-bar"><i></i><i></i><i></i><span>ttl@twintaillauncher.app</span><button class="console-close" type="button" aria-label="Close console"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#close"/></svg></button></div>
+		<div class="console-out" role="log" aria-live="polite"></div>
+		<form class="console-in" method="dialog">
+			<label class="prompt" for="console-input">$</label>
+			<input id="console-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help">
+		</form>
+	</dialog>
+	<p class="sr-only" id="live-status" aria-live="polite"></p>
 </body>
 </html>

@@ -2,8 +2,9 @@ name: Refresh project stats
 
 # Fetches GitHub + Flathub stats server-side (no browser CORS limits) and
 # commits the result to assets/data/stats.json, which the site reads
-# same-origin. Keeps the live counters fresh without any runtime third-party
-# calls or API rate-limit exposure.
+# same-origin. Also downloads the game icons from the manifests into
+# assets/images/games/. Keeps the live counters fresh without any runtime
+# third-party calls or API rate-limit exposure.
 
 on:
   schedule:
@@ -45,6 +46,13 @@ jobs:
           monthly="$(jq '.installs_last_month' <<<"$flathub_json")"
           total="$(jq '.installs_total' <<<"$flathub_json")"
 
+          release_json="$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/TwintailTeam/TwintailLauncher/releases/latest)"
+          release_tag="$(jq -r '.tag_name' <<<"$release_json")"
+          release_date="$(jq -r '.published_at' <<<"$release_json")"
+
           # Bail out if any value is missing/non-numeric so we never overwrite
           # good data with nulls when an upstream API hiccups.
           for v in "$stars" "$monthly" "$total"; do
@@ -52,6 +60,9 @@ jobs:
               ''|*[!0-9]*) echo "Invalid stat value: '$v'" >&2; exit 1 ;;
             esac
           done
+          case "$release_tag" in
+            ''|null|*[!A-Za-z0-9._-]*) echo "Invalid release tag: '$release_tag'" >&2; exit 1 ;;
+          esac
 
           updated="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           mkdir -p assets/data
@@ -60,24 +71,32 @@ jobs:
             --argjson monthly "$monthly" \
             --argjson total "$total" \
             --arg updated "$updated" \
+            --arg tag "$release_tag" \
+            --arg published "$release_date" \
             '{
               githubStars: $stars,
               flathubMonthlyInstalls: $monthly,
               flathubTotalInstalls: $total,
+              latestRelease: { tag: $tag, publishedAt: $published },
               updatedAt: $updated
             }' > assets/data/stats.json
 
           cat assets/data/stats.json
 
+      - name: Fetch game icons
+        run: |
+          python3 -m pip install --user --quiet "pillow>=10,<13"
+          python3 scripts/fetch_game_icons.py
+
       - name: Commit if changed
         run: |
           set -euo pipefail
-          if git diff --quiet -- assets/data/stats.json; then
+          git add assets/data/stats.json assets/images/games
+          if git diff --cached --quiet; then
             echo "No stat changes."
             exit 0
           fi
           git config user.name "MinlorAssistant"
           git config user.email "assistant@minlor.net"
-          git add assets/data/stats.json
           git commit -m "chore: refresh project stats"
           git push
