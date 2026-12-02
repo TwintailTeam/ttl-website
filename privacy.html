@@ -55,6 +55,14 @@
 				<a class="link" href="/#download">Download</a>
 				<a class="link" href="/#faq">FAQ</a>
 				<div class="dropdown">
+					<button class="link dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-donate">Donate<svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#chevron"/></svg></button>
+					<div class="dropdown-menu" id="nav-donate">
+						<a href="https://opencollective.com/twintaillauncher" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#opencollective"/></svg><span>OpenCollective</span></a>
+						<a href="https://ko-fi.com/twintailteam" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#kofi"/></svg><span>Ko-Fi</span></a>
+						<a href="https://liberapay.com/TwintailTeam" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#liberapay"/></svg><span>Liberapay</span></a>
+					</div>
+				</div>
+				<div class="dropdown">
 					<button class="link dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-community">Community<svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#chevron"/></svg></button>
 					<div class="dropdown-menu" id="nav-community">
 						<a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#github"/></svg><span>GitHub<small>Source code and releases</small></span></a>
@@ -74,6 +82,9 @@
 		<a class="link" href="/#screenshots">Screenshots</a>
 		<a class="link" href="/#download">Download</a>
 		<a class="link" href="/#faq">FAQ</a>
+		<a class="link" href="https://opencollective.com/twintaillauncher" target="_blank" rel="noopener">OpenCollective</a>
+		<a class="link" href="https://ko-fi.com/twintailteam" target="_blank" rel="noopener">Ko-Fi</a>
+		<a class="link" href="https://liberapay.com/TwintailTeam" target="_blank" rel="noopener">Liberapay</a>
 		<a class="link" href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a>
 		<a class="link" href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener">Discord</a>
 		<a class="btn btn-primary" href="/#download">Download</a>
@@ -85,7 +96,7 @@
 			<article class="prose">
 				<span class="eyebrow">Privacy</span>
 				<h1>Privacy Policy</h1>
-				<p class="updated">Last updated: <time datetime="2026-12-01">December 1, 2026</time></p>
+				<p class="updated">Last updated: <time datetime="2026-12-01">December 2, 2026</time></p>
 
 				<p>Twintail Launcher ("TTL", "the launcher", "we") is built with privacy as a first principle. This page explains, plainly, what the launcher and this website do and do not do with your data.</p>
 
@@ -93,13 +104,13 @@
 				<p>Nothing. The launcher does not collect or log telemetry, analytics, usage statistics or any other type of personal data. Your installed games, settings and play activity stay entirely on your own machine.</p>
 
 				<h2>Network connections</h2>
-				<p>To download and update games the launcher connects to the relevant game distribution servers and to our public manifest repositories. These connections are necessary to fetch files and version information; we do not attach any personally identifying data to them.</p>
+				<p>To download and update games the launcher connects to the relevant game distribution servers and to our public manifest repositories. These connections are necessary to fetch files and version information; we do not attach any personally identifying data to said information.</p>
 
 				<h2>This website</h2>
-				<p>twintaillauncher.app uses no cookies, no analytics and no tracking scripts, and its fonts and scripts are served from this site. Project numbers such as GitHub stars and Flathub installs are refreshed once a day on our side and served from this site too. The list of supported games and the latest release are read from GitHub by your browser, and game icons load from the hosts named in our public game manifests, such as the game publishers' own servers. Links to GitHub, Discord, Flathub and our donation platforms only take you there when you click them.</p>
+				<p>twintaillauncher.app uses no cookies, no analytics and no tracking scripts, and its fonts and scripts are served from this site. Project numbers such as GitHub stars and Flathub installs are refreshed once a day by a GitHub workflow. The list of supported games and the latest release are read from GitHub, and game icons load from the hosts named in our public game manifests, such as the game publishers' own servers. Links to GitHub, Discord, Flathub and our donation platforms only take you there when you click them.</p>
 
 				<h2>Third-party games</h2>
-				<p>Games installed and launched through TTL are developed and operated by their respective publishers. Those games may collect information according to their own privacy policies. That data collection is outside our control and is not something the launcher manages or has access to.</p>
+				<p>Games installed and launched through the launcher are developed and operated by their respective publishers. Those games may collect information according to their own privacy policies. That data collection is outside our control and is not something the launcher manages or has access to.</p>
 
 				<h2>Open source</h2>
 				<p>TTL is fully open source under the GPL-3.0 license. You are welcome to inspect exactly what the launcher does at any time on <a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a>.</p>
@@ -121,7 +132,6 @@
 					<div class="footer-socials">
 						<a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener" aria-label="GitHub"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#github"/></svg></a>
 						<a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener" aria-label="Discord"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#discord"/></svg></a>
-						<button class="console-open" type="button" aria-label="Open the TTL console" title="Console (Ctrl + `)"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#terminal"/></svg></button>
 					</div>
 				</div>
 				<div>
@@ -139,14 +149,12 @@
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a></li>
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher/issues" target="_blank" rel="noopener">Report a bug</a></li>
 						<li><a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener">Discord</a></li>
-						<li><a href="/#faq">FAQ</a></li>
 					</ul>
 				</div>
 				<div>
 					<h2 class="footer-h">Legal</h2>
 					<ul>
 						<li><a href="/privacy">Privacy Policy</a></li>
-						<li><a href="/#code-signing-policy">Code signing policy</a></li>
 						<li><a href="https://github.com/TwintailTeam/TwintailLauncher/blob/stable/LICENSE" target="_blank" rel="noopener">License (GPL-3.0)</a></li>
 					</ul>
 				</div>
@@ -156,15 +164,6 @@
 			</div>
 		</div>
 	</footer>
-
-	<dialog class="console" id="console" aria-label="TTL console">
-		<div class="console-bar"><i></i><i></i><i></i><span>ttl@twintaillauncher.app</span><button class="console-close" type="button" aria-label="Close console"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#close"/></svg></button></div>
-		<div class="console-out" role="log" aria-live="polite"></div>
-		<form class="console-in" method="dialog">
-			<label class="prompt" for="console-input">$</label>
-			<input id="console-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help">
-		</form>
-	</dialog>
 	<p class="sr-only" id="live-status" aria-live="polite"></p>
 </body>
 </html>

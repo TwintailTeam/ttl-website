@@ -1,8 +1,3 @@
-/* =========================================================
-   Twintail Launcher site interactions
-   No dependencies. Every block checks that its markup exists,
-   so the same file serves index, privacy and 404 pages.
-   ========================================================= */
 (function () {
 	"use strict";
 
@@ -13,7 +8,6 @@
 	var finePointer = window.matchMedia("(pointer: fine)").matches;
 	var coarse = !finePointer;
 	var liveStatus = $("#live-status");
-	var BACKTICK = String.fromCharCode(96);
 
 	root.classList.add("js");
 
@@ -23,7 +17,6 @@
 		setTimeout(function () { liveStatus.textContent = text; }, 30);
 	};
 
-	/* ---- shared animation loop: one rAF for everything, stops when idle or hidden ---- */
 	var loop = (function () {
 		var tasks = new Set();
 		var id = 0;
@@ -44,7 +37,6 @@
 		loop.kick();
 	});
 
-	/* ---- pause CSS loops in sections that are off-screen ---- */
 	if ("IntersectionObserver" in window) {
 		var liveIO = new IntersectionObserver(function (entries) {
 			entries.forEach(function (e) { e.target.classList.toggle("is-live", e.isIntersecting); });
@@ -54,7 +46,6 @@
 		$$("[data-live]").forEach(function (el) { el.classList.add("is-live"); });
 	}
 
-	/* ---- nav state + scroll progress (progress is CSS-only where supported) ---- */
 	var nav = $(".nav");
 	var progress = $(".scroll-progress");
 	var cssProgress = window.CSS && CSS.supports && CSS.supports("animation-timeline: scroll()") && !reduceMotion;
@@ -74,7 +65,6 @@
 		if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScroll); }
 	}, { passive: true });
 
-	/* ---- current section highlight in the nav ---- */
 	var navLinks = $$('.nav-links a.link[href^="#"]');
 	if (navLinks.length && "IntersectionObserver" in window) {
 		var byId = {};
@@ -90,7 +80,6 @@
 		Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) sectionIO.observe(s); });
 	}
 
-	/* ---- dropdowns: hover opens them for mouse users, click and keyboard work everywhere ---- */
 	$$(".dropdown").forEach(function (dd) {
 		var btn = $(".dropdown-toggle", dd);
 		if (!btn) return;
@@ -107,7 +96,6 @@
 			closeTimer = setTimeout(function () { setOpen(false); }, 150);
 		});
 		btn.addEventListener("click", function (e) {
-			// with a mouse the menu is already open from hovering, so a click keeps it open
 			if (e.detail && finePointer && isOpen()) return;
 			setOpen(!isOpen());
 		});
@@ -124,7 +112,6 @@
 		document.addEventListener("click", function (e) { if (isOpen() && !dd.contains(e.target)) setOpen(false); });
 	});
 
-	/* ---- mobile menu ---- */
 	var toggle = $(".nav-toggle");
 	var menu = $("#mobile-menu");
 	if (toggle && menu) {
@@ -148,7 +135,6 @@
 		});
 	}
 
-	/* ---- platform-aware download button ---- */
 	var detectOS = function () {
 		var ua = navigator.userAgent || "";
 		var uad = navigator.userAgentData;
@@ -169,17 +155,12 @@
 	if (mainBtn) {
 		var label = $(".dl-label", mainBtn);
 		if (os === "windows") {
-			// Windows is distributed via winget only, so send people to the command.
 			if (label) label.textContent = "Download for Windows";
 		} else if (os === "linux") {
-			mainBtn.href = "https://flathub.org/apps/app.twintaillauncher.ttl";
-			mainBtn.target = "_blank";
-			mainBtn.rel = "noopener";
 			if (label) label.textContent = "Download for Linux";
 		}
 	}
 
-	/* ---- download tabs (WAI-ARIA tabs pattern, automatic activation) ---- */
 	var tabs = $$('.tabs [role="tab"]');
 	var tabsBar = $(".tabs");
 	var indicator = null;
@@ -233,7 +214,6 @@
 		window.addEventListener("load", moveIndicator);
 	}
 
-	/* ---- copy-to-clipboard ---- */
 	var copyText = function (text) {
 		if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
 		return new Promise(function (resolve, reject) {
@@ -260,9 +240,6 @@
 		});
 	});
 
-	/* ---- FAQ: <details> that open and close smoothly ----
-	   Without JS they still work (and stay one-at-a-time via name="faq"). With JS the
-	   name is dropped so closing the previous item can be animated too. */
 	var faqItems = $$(".faq-item");
 	if (faqItems.length && !reduceMotion && Element.prototype.animate) {
 		var running = new Map();
@@ -299,7 +276,6 @@
 		});
 	}
 
-	/* ---- lightbox (native dialog: focus trap, Esc and focus return come free) ---- */
 	var lightbox = $("#lightbox");
 	var shots = $$(".shot[data-full]");
 	if (lightbox && shots.length && typeof lightbox.showModal === "function") {
@@ -375,7 +351,6 @@
 		});
 	}
 
-	/* ---- scroll reveal: CSS scroll-driven animations where supported, IO otherwise ---- */
 	var reveals = $$(".reveal");
 	var sda = window.CSS && CSS.supports && CSS.supports("animation-timeline: view()");
 	if (reveals.length && !reduceMotion) {
@@ -397,7 +372,6 @@
 				if (idx > 0) el.style.transitionDelay = Math.min(idx * 70, 350) + "ms";
 				revealIO.observe(el);
 			});
-			// Never leave content hidden if the observer does not fire.
 			window.addEventListener("load", function () {
 				setTimeout(function () {
 					reveals.forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("in"); });
@@ -406,11 +380,9 @@
 		}
 	}
 
-	/* ---- footer year ---- */
 	var yr = $("#year");
 	if (yr) yr.textContent = String(new Date().getFullYear());
 
-	/* ---- small fetch and cache helpers ---- */
 	var readCache = function (key, maxAgeMs) {
 		try {
 			var cached = JSON.parse(localStorage.getItem(key) || "null");
@@ -431,12 +403,6 @@
 		return Promise.race([promise, new Promise(function (resolve) { setTimeout(function () { resolve(fallback); }, ms); })]);
 	};
 
-	/* ---- supported games, read from TwintailTeam/game-manifests ----
-	   The list, names, versions and icons come from the same manifests the launcher
-	   uses, so a game added or removed there shows up here without touching the site.
-	   readManifest is the only part that knows the manifest format; everything after
-	   it works on the small summary it returns. Summaries are cached for six hours,
-	   and only when every manifest loaded, so one failed request never sticks. */
 	var gameSource = {
 		base: "https://raw.githubusercontent.com/TwintailTeam/game-manifests/main/",
 		index: "repository.json",
@@ -447,7 +413,6 @@
 		if (!data || typeof data.display_name !== "string" || !data.display_name.trim()) return null;
 		var versions = Array.isArray(data.game_versions) ? data.game_versions : [];
 		var latest = versions.filter(function (v) { return v && v.metadata && v.metadata.version === data.latest_version; })[0] || versions[0];
-		// "GenshinImpact (Global)" -> name "GenshinImpact", region "Global"
 		var parts = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(data.display_name);
 		return {
 			id: id,
@@ -461,9 +426,7 @@
 		return fetchJson(gameSource.base + gameSource.index).then(function (repository) {
 			var ids = repository && Array.isArray(repository.manifests) ? repository.manifests : [];
 			return Promise.all(ids.map(function (id) {
-				return fetchJson(gameSource.base + encodeURIComponent(id))
-					.then(function (data) { return readManifest(id, data); })
-					.catch(function () { return null; });
+				return fetchJson(gameSource.base + encodeURIComponent(id)).then(function (data) { return readManifest(id, data); }).catch(function () { return null; });
 			}));
 		}).then(function (results) {
 			var list = results.filter(Boolean);
@@ -475,9 +438,7 @@
 		var fresh = readCache(gameSource.cacheKey, gameSource.maxAge);
 		if (fresh) return Promise.resolve(fresh);
 		var stale = readCache(gameSource.cacheKey, Infinity) || [];
-		return fetchGames()
-			.then(function (list) { return list.length ? list : stale; })
-			.catch(function () { return stale; });
+		return fetchGames().then(function (list) { return list.length ? list : stale; }).catch(function () { return stale; });
 	};
 
 	var gameBadge = function (name) {
@@ -500,14 +461,13 @@
 		var title = document.createElement("b");
 		title.textContent = game.name;
 		var sub = document.createElement("span");
-		sub.textContent = [game.region, game.version && "v" + game.version].filter(Boolean).join(" · ");
+		sub.textContent = [game.region, game.version && "v" + game.version].filter(Boolean).join(" - ");
 		meta.appendChild(title);
 		meta.appendChild(sub);
 		card.appendChild(ico);
 		card.appendChild(meta);
 		return card;
 	};
-	// Swaps the text badge for the manifest icon once it has loaded; keeps the badge if it fails.
 	var loadIcon = function (card, url) {
 		if (!url) return Promise.resolve();
 		return new Promise(function (resolve) {
@@ -528,7 +488,6 @@
 
 	var gamesGrid = $(".games-grid");
 	var games = gamesGrid && window.fetch ? loadGames() : Promise.resolve([]);
-	// Resolves with the rendered cards (possibly none), so other parts of the page can follow the grid.
 	var gameCards = games.then(function (list) {
 		if (!gamesGrid) return [];
 		gamesGrid.textContent = "";
@@ -544,14 +503,10 @@
 		cards.forEach(function (card) { gamesGrid.appendChild(card); });
 		return cards;
 	});
-	// Icons settle (load or fail) before the ticker copies them, capped so a slow host never holds it up.
 	var iconsSettled = Promise.all([games, gameCards]).then(function (r) {
 		return within(Promise.all(r[1].map(function (card, i) { return loadIcon(card, r[0][i].icon); })), 4000);
 	});
 
-	/* ---- project stats ----
-	   The daily workflow writes assets/data/stats.json. The numbers in the HTML are
-	   only fallbacks. */
 	var compact = function (value) {
 		var n = Number(value);
 		if (!isFinite(n)) return null;
@@ -581,19 +536,13 @@
 	};
 	var gamesCounted = gameCards.then(function (cards) { setStat("supported-games", cards.length || null); });
 	var projectStats = !window.fetch || !$("[data-stat]") ? Promise.resolve() : within(
-		fetch("/assets/data/stats.json", { cache: "no-cache", headers: { Accept: "application/json" } })
-			.then(function (res) { if (!res.ok) throw new Error("stats " + res.status); return res.json(); })
-			.then(function (s) {
+		fetch("/assets/data/stats.json", { cache: "no-cache", headers: { Accept: "application/json" } }).then(function (res) { if (!res.ok) throw new Error("stats " + res.status); return res.json(); }).then(function (s) {
 				setStat("github-stars", compact(s.githubStars));
 				setStat("flathub-monthly", compact(s.flathubMonthlyInstalls));
 				setStat("flathub-total", compact(s.flathubTotalInstalls));
-			})
-			.catch(function () { /* keep the fallback numbers from the HTML */ }),
-		2500
-	);
+			}).catch(function () {  }), 2500);
 	var statsReady = Promise.all([projectStats, within(gamesCounted, 4000)]);
 
-	/* ---- latest release, straight from GitHub, cached for an hour ---- */
 	if (window.fetch && $('[data-stat="release-tag"]')) {
 		var releaseKey = "ttl-release-v1";
 		var release = readCache(releaseKey, 60 * 60 * 1000);
@@ -601,13 +550,9 @@
 			var rel = { tag: r && r.tag_name, publishedAt: r && r.published_at };
 			if (rel.tag) writeCache(releaseKey, rel);
 			return rel;
-		}))
-			.then(function (rel) { setRelease(rel.tag, rel.publishedAt); })
-			.catch(function () { /* keep the generic text */ });
+		})).then(function (rel) { setRelease(rel.tag, rel.publishedAt); }).catch(function () {  });
 	}
 
-	/* ---- odometer stats: digits roll into place the first time they are seen ----
-	   Built only after stats.json and the game count are in, so they roll to the real numbers. */
 	var odometers = $$(".odometer");
 	if (odometers.length && !reduceMotion && "IntersectionObserver" in window) {
 		var buildOdometer = function (el) {
@@ -655,17 +600,10 @@
 		odometers.forEach(function (el) { odoIO.observe(el); });
 	}
 
-	/* ---- game ticker built from the games grid ----
-	   Every pill is its own small element with its own transform animation, all
-	   started at the same moment. Small layers stay on the compositor in every
-	   browser, so the rows glide without hitches (one huge sliding strip does not:
-	   Firefox only pre-renders part of a very wide layer and stalls to redraw it).
-	   Pills are laid out once the grid's icons have settled, so widths never
-	   change while they move. */
 	var ticker = $(".ticker");
 	if (ticker) {
 		var tickerCards = [];
-		var GAP = 14, SPEED = 0.045; // px per ms
+		var GAP = 14, SPEED = 0.045;
 		var tickerAnims = [];
 		var tickerLive = true;
 		var makeTick = function (card) {
@@ -695,7 +633,6 @@
 				var row = document.createElement("div");
 				row.className = "ticker-row";
 				ticker.appendChild(row);
-				// lay out one copy and measure it
 				var first = list.map(function (card) { var t = makeTick(card); row.appendChild(t); return t; });
 				var widths = first.map(function (t) { return t.offsetWidth; });
 				var L = widths.reduce(function (s, w) { return s + w + GAP; }, 0);
@@ -748,7 +685,6 @@
 		ticker.addEventListener("pointerleave", function () { setTickerPlaying(true); });
 	}
 
-	/* ---- hero: scripted launcher demo (install, update, play) ---- */
 	var stage = $(".hero-screen");
 	var mock = $(".dl-mock");
 	var hero = $(".hero");
@@ -765,7 +701,6 @@
 		var mSpeed = $(".dl-mock-speed", mock);
 		var mLine = $(".dl-mock-spark polyline", mock);
 
-		// load the other two screens only after the page is done, so they don't compete with the hero image
 		window.addEventListener("load", function () {
 			scenes.forEach(function (img) {
 				if (img.dataset.src) {
@@ -795,7 +730,7 @@
 			toastTimer = setTimeout(function () { toasts.forEach(function (t) { t.classList.remove("show"); }); }, 3200);
 		};
 
-		var dl = null; // active download: { title, pct, speed, hist, rate }
+		var dl = null;
 		var renderMock = function (title, right, pct, speed) {
 			mGame.textContent = title;
 			mPct.textContent = right;
@@ -833,7 +768,7 @@
 			lastT = t;
 			if (dl) {
 				acc += dt;
-				if (acc >= 120) { // text updates at ~8 fps are plenty
+				if (acc >= 120) {
 					var s = acc / 1000;
 					acc = 0;
 					dl.speed = Math.max(24, Math.min(108, dl.speed + (Math.random() - 0.5) * 16));
@@ -858,9 +793,6 @@
 		}
 	}
 
-	/* ---- typing terminal for install commands ----
-	   Commands type themselves each time their row scrolls into view (and when a
-	   tab is switched). Copy buttons always copy the full command from data-copy. */
 	var typeTargets = $$(".cmd code[data-type]");
 	if (typeTargets.length && !reduceMotion && "IntersectionObserver" in window) {
 		var items = [];
@@ -913,7 +845,6 @@
 		rowsOf.forEach(function (x) { typeIO.observe(x.row); });
 	}
 
-	/* ---- pointer effects: tilt + spotlight on cards, magnetic buttons ---- */
 	if (finePointer && !reduceMotion) {
 		var bindTilt = function (el, max) {
 			var pending = null;
@@ -961,10 +892,6 @@
 		});
 	}
 
-	/* ---- background: two ribbon "tails" made of strands ----
-	   Each tail follows an S-shaped curve across the page. Strands sway on their own,
-	   bend away from the pointer, swing with scroll speed, and carry small light
-	   packets along their length. */
 	var sky = $(".sky");
 	if (sky && sky.getContext) {
 		var ctx = sky.getContext("2d");
@@ -991,7 +918,6 @@
 		};
 		var side = 0;
 		var layout = function () {
-			// The tails live in the empty margins beside the 1180px content column.
 			var margin = Math.max(0, (W - 1180) / 2);
 			side = Math.max(margin, Math.min(W * 0.07, 90));
 			var left = {
@@ -1031,7 +957,6 @@
 				tl.glow.addColorStop(0.7, "rgba(" + tl.c1c + ", .035)");
 				tl.glow.addColorStop(1, "rgba(" + tl.c1c + ", 0)");
 			});
-			// Fade masks: strands mostly disappear over the content column and under the header.
 			var l0 = Math.max(0, margin - 40) / W;
 			var l1 = Math.min(0.48, (margin + 140) / W);
 			fadeX = ctx.createLinearGradient(0, 0, W, 0);
@@ -1114,7 +1039,6 @@
 			ctx.lineCap = "round";
 			tails.forEach(function (tl) {
 				computeTail(tl, t);
-				// soft volume behind the strands
 				ctx.strokeStyle = tl.glow;
 				ctx.lineWidth = side * 0.9;
 				strokeStrand(tl.pts[Math.floor(STRANDS / 2)]);
@@ -1125,7 +1049,6 @@
 					strokeStrand(tl.pts[s]);
 				}
 			});
-			// light packets travelling down the strands
 			for (var k = 0; k < packets.length; k++) {
 				var p = packets[k];
 				p.u += p.v * dt;
@@ -1163,7 +1086,6 @@
 		}
 	}
 
-	/* ---- soft light that follows the pointer ---- */
 	if (finePointer && !reduceMotion) {
 		var glow = document.createElement("div");
 		glow.className = "cursor-glow";
@@ -1182,7 +1104,6 @@
 		});
 	}
 
-	/* ---- section headings: letters wave in the first time they are seen ---- */
 	var heads = $$(".section-head h2");
 	if (heads.length && !reduceMotion && "IntersectionObserver" in window) {
 		heads.forEach(function (h2) {
@@ -1214,7 +1135,6 @@
 		heads.forEach(function (h2) { headIO.observe(h2); });
 	}
 
-	/* ---- games: a highlight wave runs across the grid while it is on screen ---- */
 	if (gamesGrid && !reduceMotion && "IntersectionObserver" in window) gameCards.then(function (cards) {
 		if (!cards.length) return;
 		var waveTimer = 0;
@@ -1233,7 +1153,6 @@
 		}, { threshold: 0.3 }).observe(gamesGrid);
 	});
 
-	/* ---- sparks on primary clicks ---- */
 	if (!reduceMotion && Element.prototype.animate) {
 		var sparkLayer = document.createElement("div");
 		sparkLayer.className = "spark-layer";
@@ -1254,111 +1173,6 @@
 					{ transform: "translate(" + (Math.cos(ang) * dist).toFixed(1) + "px, " + (Math.sin(ang) * dist).toFixed(1) + "px) scale(0)", opacity: 0 }
 				], { duration: 520 + Math.random() * 200, easing: "cubic-bezier(.16, 1, .3, 1)" });
 				anim.onfinish = (function (el) { return function () { el.remove(); }; })(sp);
-			}
-		});
-	}
-
-	/* ---- console: Ctrl + backtick, or the button in the footer ---- */
-	var con = $("#console");
-	if (con && typeof con.showModal === "function") {
-		var out = $(".console-out", con);
-		var input = $("#console-input", con);
-		var history = [];
-		var hIdx = 0;
-		var stat = function (name) {
-			var el = $('[data-stat="' + name + '"]');
-			return el ? (el.getAttribute("aria-label") || el.textContent).trim() : "see the homepage";
-		};
-		var installs = {
-			windows: "winget install TwintailLauncher",
-			flatpak: "flatpak install flathub app.twintaillauncher.ttl",
-			aur: "yay -S twintaillauncher-bin",
-			copr: "sudo dnf copr enable tukandev/TwintailLauncher && sudo dnf install twintaillauncher",
-			terra: "sudo dnf install terra-release && sudo dnf install twintaillauncher",
-			nix: "see https://twintaillauncher.app/#download for the flake snippets"
-		};
-		var print = function (text, cls) {
-			var line = document.createElement("div");
-			if (cls) line.className = cls;
-			line.textContent = text;
-			out.appendChild(line);
-			out.scrollTop = out.scrollHeight;
-		};
-		var go = function (url) { print("opening " + url, "c-ok"); window.open(url, "_blank", "noopener"); };
-		var commands = {
-			help: function () {
-				print("help                 this list\n" +
-					"games                supported games\n" +
-					"stats                live project numbers\n" +
-					"install <platform>   windows | flatpak | aur | copr | terra | nix\n" +
-					"github | discord     open the project pages\n" +
-					"donate               ways to support TTL\n" +
-					"clear                clear the screen\n" +
-					"exit                 close the console");
-			},
-			games: function () {
-				var list = $$(".game-card").map(function (c) { return "  - " + c.dataset.game; });
-				print(list.length ? list.join("\n") : "Open the homepage for the full list.");
-			},
-			stats: function () {
-				print("supported games   " + stat("supported-games") + "\n" +
-					"github stars      " + stat("github-stars") + "\n" +
-					"flathub / month   " + stat("flathub-monthly") + "\n" +
-					"flathub total     " + stat("flathub-total"));
-			},
-			install: function (arg) {
-				var key = (arg || "").toLowerCase();
-				if (!installs[key]) { print("usage: install windows | flatpak | aur | copr | terra | nix", "c-err"); return; }
-				print(installs[key], "c-ok");
-				if (key !== "nix") {
-					var note = document.createElement("div");
-					out.appendChild(note);
-					copyText(installs[key]).then(function () { note.textContent = "(copied to clipboard)"; }, function () {});
-				}
-			},
-			github: function () { go("https://github.com/TwintailTeam/TwintailLauncher"); },
-			discord: function () { go("https://discord.gg/nDMJDwuj7s"); },
-			donate: function () {
-				print("Open Collective  https://opencollective.com/twintaillauncher\n" +
-					"Ko-fi            https://ko-fi.com/twintailteam\n" +
-					"Liberapay        https://liberapay.com/TwintailTeam");
-			},
-			clear: function () { out.textContent = ""; },
-			exit: function () { con.close(); }
-		};
-		var run = function (line) {
-			var parts = line.trim().split(/\s+/);
-			var name = (parts[0] || "").toLowerCase();
-			if (!name) return;
-			print("$ " + line, "c-cmd");
-			if (commands[name]) commands[name](parts[1]);
-			else if (name === "sudo") print("nice try. TTL never needs root to launch a game.", "c-err");
-			else print("command not found: " + name + " (try help)", "c-err");
-		};
-		var openConsole = function () {
-			if (con.open) return;
-			if (!out.childNodes.length) print("Twintail Launcher console. Type help to see what it can do.", "c-ok");
-			con.showModal();
-			input.focus();
-		};
-		$(".console-in", con).addEventListener("submit", function (e) {
-			e.preventDefault();
-			var v = input.value;
-			if (v.trim()) { history.push(v); hIdx = history.length; }
-			input.value = "";
-			run(v);
-		});
-		input.addEventListener("keydown", function (e) {
-			if (e.key === "ArrowUp" && hIdx > 0) { e.preventDefault(); input.value = history[--hIdx]; }
-			if (e.key === "ArrowDown") { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; }
-		});
-		$(".console-close", con).addEventListener("click", function () { con.close(); });
-		con.addEventListener("click", function (e) { if (e.target === con) con.close(); });
-		$$(".console-open").forEach(function (b) { b.addEventListener("click", openConsole); });
-		document.addEventListener("keydown", function (e) {
-			if ((e.ctrlKey || e.metaKey) && (e.key === BACKTICK || e.code === "Backquote")) {
-				e.preventDefault();
-				if (con.open) con.close(); else openConsole();
 			}
 		});
 	}

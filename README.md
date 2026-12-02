@@ -1,23 +1,10 @@
 # ttl-website
 
-The marketing site for [Twintail Launcher](https://github.com/TwintailTeam/TwintailLauncher), a free,
-open-source launcher for anime games on Windows and Linux.
+The marketing site for [Twintail Launcher](https://github.com/TwintailTeam/TwintailLauncher), a free, open-source launcher for anime games on Windows and Linux.
 
 ## Stack
 
-A fully static, dependency-free site (no framework, no build step):
-
-- `index.html`: landing page
-- `privacy.html`: privacy policy (served at `/privacy`)
-- `404.html`: not-found page
-- `assets/css/style.css`: design system (dark theme, violet/fuchsia accent) and all motion
-- `assets/js/main.js`: nav, mobile menu, OS-aware download button, download tabs, copy buttons,
-  screenshot lightbox, ribbon background, hero launcher demo, odometer stats, typing install
-  commands, console (Ctrl + \`)
-- `assets/images/icons.svg`: icon sprite, used as `<svg class="i"><use href="/assets/images/icons.svg#copy"/></svg>`
-- `assets/fonts/`: Inter (variable, Latin subset), SIL Open Font License
-
-All animation respects `prefers-reduced-motion` and pauses when off-screen or in a background tab.
+A fully static, dependency-free site.
 
 ## Running locally
 
@@ -38,12 +25,7 @@ Locally, open `/privacy.html` (the production server maps `/privacy` to it).
 `.github/workflows/stats.yml` runs once a day and writes GitHub stars and Flathub installs to
 `assets/data/stats.json`. The numbers in the HTML are only fallbacks.
 
-The games list is built in the browser from [game-manifests](https://github.com/TwintailTeam/game-manifests):
-`repository.json` decides which games are shown, and each manifest supplies the name, region, latest
-version and icon. Nothing about individual games lives in this repo, so adding a game to the manifests
-adds it to the site. The result is cached in the browser for six hours. The games count, the ticker and
-the console `games` command all follow the rendered list. Only `readManifest` in `assets/js/main.js`
-knows the manifest format.
+The games list is built in the browser from [game-manifests](https://github.com/TwintailTeam/game-manifests) `repository.json` decides which games are shown, and each manifest supplies the name, region, latest version and icon.
 
 The latest release tag and date come from the GitHub releases API, cached for an hour.
 

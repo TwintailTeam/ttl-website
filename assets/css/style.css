@@ -1,7 +1,3 @@
-/* =========================================================
-   Twintail Launcher site styles
-   ========================================================= */
-
 @font-face {
 	font-family: "Inter";
 	src: url("../fonts/InterVariable-latin.woff2") format("woff2");
@@ -10,7 +6,6 @@
 	font-display: swap;
 }
 
-/* lets the CTA border angle animate smoothly */
 @property --angle {
 	syntax: "<angle>";
 	initial-value: 0deg;
@@ -27,11 +22,11 @@
 
 	--text:    #ece9f6;
 	--muted:   #a59fbd;
-	--faint:   #8f89a8; /* 5.6:1 on --bg, passes WCAG AA for small text */
+	--faint:   #8f89a8;
 
 	--violet:  #8b5cf6;
 	--violet-2:#7c3aed;
-	--violet-text: #a78bfa; /* violet that stays readable as small text */
+	--violet-text: #a78bfa;
 	--fuchsia: #d946ef;
 	--green:   #22c55e;
 	--brand:   #7c3aed;
@@ -52,7 +47,6 @@
 	--ease-out: cubic-bezier(.16, 1, .3, 1);
 }
 
-/* ---------- reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); overflow-x: clip; }
@@ -96,7 +90,6 @@ main:focus { outline: none; }
 }
 .skip-link:focus { transform: none; }
 
-/* ---------- background: static glow + ribbon canvas (drawn by main.js) ---------- */
 body::before {
 	content: "";
 	position: fixed;
@@ -113,7 +106,6 @@ body::before {
 	pointer-events: none;
 }
 
-/* ---------- layout helpers ---------- */
 .container { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
 
 .section { padding: 96px 0; position: relative; overflow-x: clip; }
@@ -140,7 +132,6 @@ body::before {
 	-webkit-text-fill-color: transparent; color: transparent;
 }
 
-/* ---------- buttons ---------- */
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 10px;
 	position: relative;
@@ -150,11 +141,11 @@ body::before {
 	border-radius: 12px;
 	border: 1px solid transparent;
 	cursor: pointer;
-	transform: translate(var(--mx-btn, 0), var(--my-btn, 0));
+	transform: translate(var(--mx-btn, 0), var(--btn, 0));
 	transition: transform .25s var(--ease-out), box-shadow .25s ease, background .2s ease, border-color .2s ease;
 	white-space: nowrap;
 }
-.btn:active { transform: translate(var(--mx-btn, 0), calc(var(--my-btn, 0px) + 1px)); }
+.btn:active { transform: translate(var(--mx-btn, 0), calc(var(--btn, 0px) + 1px)); }
 
 .btn-primary {
 	color: #fff;
@@ -172,7 +163,6 @@ body::before {
 }
 .btn-primary:hover { box-shadow: 0 16px 26px -12px rgba(124, 58, 237, 0.72); }
 
-/* animated conic border + soft halo on the main calls to action */
 .btn-glow::after {
 	content: ""; position: absolute; inset: -2px; z-index: -2; border-radius: 14px;
 	background: conic-gradient(from var(--angle), #8b5cf6, #d946ef, #22d3ee, #8b5cf6);
@@ -193,7 +183,6 @@ body::before {
 .btn-sm { padding: 9px 18px; font-size: .92rem; }
 .btn-lg { padding: 16px 32px; font-size: 1.08rem; }
 
-/* ---------- navbar ---------- */
 .nav {
 	position: sticky; top: 0; z-index: 100;
 	height: var(--nav-h);
@@ -231,7 +220,6 @@ body::before {
 .nav-links .link.is-current { color: var(--text); }
 button.link { background: none; border: 0; font: inherit; }
 
-/* dropdown: opens on hover with a mouse, on click or Enter otherwise */
 .dropdown { position: relative; }
 .dropdown-toggle { display: inline-flex; align-items: center; gap: 6px; }
 .dropdown-toggle .i { width: .9em; height: .9em; transition: rotate .2s ease; }
@@ -247,7 +235,6 @@ button.link { background: none; border: 0; font: inherit; }
 	opacity: 0; visibility: hidden; translate: -50% -6px;
 	transition: opacity .18s ease, translate .18s ease, visibility 0s linear .18s;
 }
-/* invisible bridge over the gap so the menu stays open while the pointer crosses it */
 .dropdown-menu::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }
 .dropdown.open .dropdown-menu,
 html:not(.js) .dropdown:hover .dropdown-menu,
@@ -276,7 +263,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 	.nav-toggle { display: inline-flex; }
 }
 
-/* mobile drawer */
 .mobile-menu {
 	position: fixed; inset: var(--nav-h) 0 auto 0; z-index: 99;
 	background: rgba(10, 8, 18, 0.97);
@@ -302,7 +288,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 }
 @media (min-width: 901px) { .mobile-menu { display: none; } }
 
-/* ---------- hero ---------- */
 .hero { position: relative; padding: clamp(56px, 10vh, 120px) 0 90px; overflow: hidden; isolation: isolate; }
 .hero-bg {
 	position: absolute; inset: -4% 0 0 0; z-index: -1;
@@ -339,7 +324,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 .hero .lead { font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--muted); margin-bottom: 22px; max-width: 520px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
 
-/* live status pills */
 .live-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
 .pill {
 	display: inline-flex; align-items: center; gap: 10px;
@@ -376,7 +360,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 }
 .platform-note b { color: var(--muted); font-weight: 600; margin-right: 4px; }
 
-/* hero screenshot with live launcher overlays */
 .hero-shot {
 	position: relative;
 	perspective: 1200px;
@@ -396,7 +379,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 .scene:not(:first-child) { position: absolute; inset: 0; }
 .scene:not(.is-active) { opacity: 0; scale: 1.03; }
 
-/* scripted demo: cursor, click ripple, launch overlay */
 .hero-screen { --cxp: 60; --cyp: 60; }
 .demo-cursor {
 	position: absolute; z-index: 3; width: 26px; height: 26px;
@@ -497,7 +479,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 	.platform-note li + li::before { display: none; }
 }
 
-/* ---------- stats bar ---------- */
 .stats {
 	display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px;
 	border: 1px solid var(--border);
@@ -511,7 +492,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 .stat .label { color: var(--muted); font-size: .9rem; margin-top: 4px; }
 @media (max-width: 620px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 
-/* rolling digits */
 .odo { display: inline-flex; overflow: hidden; height: 1.2em; line-height: 1.2em; vertical-align: top; }
 .odo-col { display: inline-flex; flex-direction: column; transition: transform 1.6s var(--ease-out); }
 .odo-col span, .odo-ch {
@@ -520,7 +500,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 	-webkit-text-fill-color: transparent; color: transparent;
 }
 
-/* ---------- game ticker ---------- */
 .ticker {
 	display: grid; gap: 8px; padding: 8px 0 24px;
 	-webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -528,7 +507,6 @@ html:not(.js) .dropdown:focus-within .dropdown-menu { opacity: 1; visibility: vi
 }
 html:not(.js) .ticker { display: none; }
 html.js .ticker { min-height: 140px; }
-/* each lane holds absolutely placed pills; main.js animates every pill on its own */
 .ticker-row { position: relative; height: 50px; overflow: hidden; }
 .ticker-row .tick { position: absolute; top: 4px; will-change: transform; }
 .tick {
@@ -541,7 +519,6 @@ html.js .ticker { min-height: 140px; }
 .tick:has(img) { padding-left: 8px; }
 .tick img { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--bg-soft); }
 
-/* ---------- shared card motion: tilt, lift, spotlight ---------- */
 .tilt {
 	--rx: 0deg; --ry: 0deg; --lift: 0px; --mx: 50%; --my: 50%;
 	transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
@@ -555,7 +532,6 @@ html.js .ticker { min-height: 140px; }
 }
 .feature:hover::after, .game-card:hover::after, .shot:hover::after { opacity: 1; }
 
-/* ---------- games ---------- */
 .games-grid {
 	display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
 }
@@ -595,7 +571,6 @@ html.js .ticker { min-height: 140px; }
 }
 @keyframes cardIn { from { opacity: 0; translate: 0 12px; } }
 
-/* ---------- features ---------- */
 .features-grid {
 	display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
 }
@@ -650,7 +625,6 @@ html.js .ticker { min-height: 140px; }
 @keyframes shieldRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.55); opacity: 0; } }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* ---------- screenshots gallery ---------- */
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 @media (max-width: 720px) { .gallery { grid-template-columns: 1fr; } }
 .shot-fig { margin: 0; position: relative; }
@@ -668,7 +642,6 @@ html.js .ticker { min-height: 140px; }
 	background: linear-gradient(180deg, transparent, rgba(8,6,14,0.92));
 }
 
-/* lightbox */
 .lightbox {
 	width: 100vw; height: 100vh; max-width: none; max-height: none;
 	margin: 0; padding: 30px; border: 0;
@@ -698,7 +671,6 @@ html.js .ticker { min-height: 140px; }
 	.lb-figure img { max-width: 96vw; }
 }
 
-/* ---------- download ---------- */
 .download-wrap {
 	border: 1px solid var(--border);
 	border-radius: var(--radius-lg);
@@ -792,7 +764,6 @@ html.js .ticker { min-height: 140px; }
 .copy-btn.copied .i:not(.i-check) { opacity: 0; transform: scale(.5); }
 .copy-btn.copied .i-check { opacity: 1; transform: none; }
 
-/* ---------- FAQ ---------- */
 .faq { max-width: 800px; margin: 0 auto; display: grid; gap: 12px; }
 .faq-item { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; transition: border-color .2s ease; }
 .faq-item[open] { border-color: var(--violet); }
@@ -813,7 +784,6 @@ html.js .ticker { min-height: 140px; }
 .faq-item:hover .faq-q { color: #fff; }
 .faq-q .chev { transition: transform .35s var(--ease-out); }
 
-/* ---------- sponsors ---------- */
 .sponsor-tiers { display: grid; gap: 20px; justify-items: center; }
 .sponsor-tier { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 18px; width: 100%; }
 .sponsor-tier:empty, .sponsor-tier:not(:has(.sponsor)) { display: none; }
@@ -853,7 +823,6 @@ html.js .ticker { min-height: 140px; }
 .signing-policy a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--border-strong); }
 .signing-policy a:hover { color: var(--text); }
 
-/* ---------- CTA band ---------- */
 .cta-band {
 	position: relative; overflow: hidden; isolation: isolate;
 	border-radius: var(--radius-lg);
@@ -876,7 +845,6 @@ html.js .ticker { min-height: 140px; }
 .cta-band .hero-cta { justify-content: center; margin-bottom: 0; }
 @media (max-width: 560px) { .cta-band { padding: 48px 20px; } }
 
-/* ---------- footer ---------- */
 .footer { border-top: 1px solid var(--border); padding: 64px 0 36px; background: var(--bg-soft); }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; }
 @media (max-width: 760px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
@@ -899,35 +867,6 @@ html.js .ticker { min-height: 140px; }
 .footer-bottom a { color: var(--muted); font-weight: 600; transition: color .15s ease; }
 .footer-bottom a:hover { color: var(--violet-text); }
 
-/* ---------- console (Ctrl + backtick) ---------- */
-.console {
-	position: fixed; inset: 0 0 auto 0; margin: 0 auto;
-	width: min(860px, calc(100% - 24px)); max-height: 70vh; padding: 0;
-	border: 1px solid rgba(167, 139, 250, .35); border-top: 0; border-radius: 0 0 18px 18px;
-	background: rgba(6, 4, 12, .96); color: #d9d2ec;
-	box-shadow: 0 30px 100px #000, var(--glow);
-	font: .86rem/1.7 var(--mono);
-	transform: translateY(-105%); transition: transform .35s var(--ease-out), display .35s allow-discrete, overlay .35s allow-discrete;
-}
-.console[open] { display: flex; flex-direction: column; transform: none; }
-@starting-style { .console[open] { transform: translateY(-105%); } }
-.console::backdrop { background: rgba(5, 4, 10, .45); }
-.console-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #120e1f; }
-.console-bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff6380; }
-.console-bar i:nth-child(2) { background: #ffd166; }
-.console-bar i:nth-child(3) { background: #60e09b; }
-.console-bar span { margin-left: 8px; color: var(--faint); font-size: .76rem; }
-.console-close { margin-left: auto; background: none; border: 0; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
-.console-close .i { width: 18px; height: 18px; }
-.console-out { flex: 1; overflow-y: auto; padding: 16px 18px; min-height: 220px; white-space: pre-wrap; }
-.console-out .c-cmd { color: var(--violet-text); }
-.console-out .c-ok { color: #86efac; }
-.console-out .c-err { color: #fda4af; }
-.console-in { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border); padding: 12px 18px; }
-.console-in .prompt { color: var(--violet-text); }
-.console-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #f3edff; font: inherit; }
-
-/* ---------- simple content pages (privacy, 404) ---------- */
 .prose { max-width: 760px; margin: 0 auto; }
 .prose h1 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 12px; }
 .prose .updated { color: var(--faint); margin-bottom: 36px; }
@@ -942,11 +881,9 @@ html.js .ticker { min-height: 140px; }
 .not-found p { color: var(--muted); margin-bottom: 28px; }
 .not-found .hero-cta { justify-content: center; }
 
-/* ---------- focus ---------- */
 :focus-visible { outline: 2px solid var(--violet-text); outline-offset: 3px; }
 .btn:focus-visible { outline-offset: 4px; }
 
-/* ---------- scroll progress ---------- */
 .scroll-progress {
 	position: fixed; top: 0; left: 0; right: 0; height: 3px;
 	z-index: 150; pointer-events: none;
@@ -955,20 +892,15 @@ html.js .ticker { min-height: 140px; }
 	transform-origin: left; transform: scaleX(0);
 }
 
-/* ---------- reveal on scroll ----------
-   Content is visible by default. JS adds .reveal-on to <html> before hiding
-   anything, and browsers with scroll-driven animations skip JS entirely. */
 .reveal { transition: opacity .9s var(--ease-out), translate .9s var(--ease-out), filter .9s var(--ease-out); }
 html.reveal-on .reveal:not(.in) { opacity: 0; translate: 0 34px; filter: blur(6px); }
 
 
-/* ---------- grain over everything (static, very light) ---------- */
 body::after {
 	content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .045;
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* soft light that follows the pointer (fine pointers only, created by main.js) */
 .cursor-glow {
 	position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none;
 	width: 560px; height: 560px; margin: -280px 0 0 -280px; border-radius: 50%;
@@ -978,15 +910,12 @@ body::after {
 }
 .cursor-glow.on { opacity: 1; }
 
-/* ---------- hero intro ---------- */
 .hero h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
 .hero h1 .w > span { display: inline-block; }
 
-/* ---------- section headings: letters wave in ---------- */
 .split-ch { display: inline-block; white-space: pre; }
 .split-word { display: inline-block; white-space: nowrap; }
 
-/* ---------- animated borders on cards ---------- */
 .feature {
 	border: 1px solid transparent;
 	background:
@@ -995,7 +924,6 @@ body::after {
 }
 .feature:hover { border-color: transparent; animation: spinAngle 2.4s linear infinite; }
 
-/* games: a highlight wave runs across the grid every few seconds */
 .game-card.ping { animation: cardPing 1s var(--ease-out); }
 .game-card.ping .ico { animation: icoPing 1s var(--ease-out); }
 @keyframes cardPing {
@@ -1005,7 +933,6 @@ body::after {
 }
 @keyframes icoPing { 30% { transform: scale(1.12) rotate(-4deg); } }
 
-/* stats: a light sweep crosses the bar */
 .stats { position: relative; overflow: hidden; }
 .stats::after {
 	content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1015,11 +942,9 @@ body::after {
 }
 @keyframes sweep { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-/* click sparks */
 .spark-layer { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
 .spark { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px rgba(217, 70, 239, .8); }
 
-/* ---------- motion that only runs when allowed ---------- */
 @media (prefers-reduced-motion: no-preference) {
 	.hero-shot { animation: heroFloat 6.5s ease-in-out infinite; }
 	.hero h1 .w > span { animation: wordUp .9s var(--ease-out) both; }
@@ -1067,8 +992,6 @@ body::after {
 @keyframes heroParallax { to { translate: 0 14%; scale: 1.06; } }
 @keyframes progress { to { transform: scaleX(1); } }
 
-/* Pause decorative loops while their section is off-screen or the tab is hidden.
-   [data-live] sections get .is-live from an IntersectionObserver in main.js. */
 html.js [data-live]:not(.is-live) *,
 html.js [data-live]:not(.is-live) *::before,
 html.js [data-live]:not(.is-live) *::after,
@@ -1077,6 +1000,5 @@ html.page-hidden *, html.page-hidden *::before, html.page-hidden *::after {
 	animation-play-state: paused !important;
 }
 
-/* cross-page transitions (index and privacy) */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
