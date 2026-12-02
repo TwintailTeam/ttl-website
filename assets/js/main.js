@@ -90,6 +90,40 @@
 		Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) sectionIO.observe(s); });
 	}
 
+	/* ---- dropdowns: hover opens them for mouse users, click and keyboard work everywhere ---- */
+	$$(".dropdown").forEach(function (dd) {
+		var btn = $(".dropdown-toggle", dd);
+		if (!btn) return;
+		var closeTimer = 0;
+		var setOpen = function (open) {
+			clearTimeout(closeTimer);
+			dd.classList.toggle("open", open);
+			btn.setAttribute("aria-expanded", String(open));
+		};
+		var isOpen = function () { return dd.classList.contains("open"); };
+		dd.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") setOpen(true); });
+		dd.addEventListener("pointerleave", function (e) {
+			if (e.pointerType !== "mouse") return;
+			closeTimer = setTimeout(function () { setOpen(false); }, 150);
+		});
+		btn.addEventListener("click", function (e) {
+			// with a mouse the menu is already open from hovering, so a click keeps it open
+			if (e.detail && finePointer && isOpen()) return;
+			setOpen(!isOpen());
+		});
+		dd.addEventListener("keydown", function (e) {
+			if (e.key === "Escape" && isOpen()) { setOpen(false); btn.focus(); }
+			if (e.key === "ArrowDown" && e.target === btn) {
+				e.preventDefault();
+				setOpen(true);
+				var first = $(".dropdown-menu a", dd);
+				if (first) first.focus();
+			}
+		});
+		dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) setOpen(false); });
+		document.addEventListener("click", function (e) { if (isOpen() && !dd.contains(e.target)) setOpen(false); });
+	});
+
 	/* ---- mobile menu ---- */
 	var toggle = $(".nav-toggle");
 	var menu = $("#mobile-menu");
@@ -621,24 +655,6 @@
 		odometers.forEach(function (el) { odoIO.observe(el); });
 	}
 
-	/* ---- FPS badge on the mod/QoL card counts 60 -> 120 ---- */
-	var fps = $("[data-fps]");
-	if (fps && !reduceMotion && "IntersectionObserver" in window) {
-		var fpsIO = new IntersectionObserver(function (entries) {
-			if (!entries[0].isIntersecting) return;
-			fpsIO.disconnect();
-			var start = null;
-			var step = function (t) {
-				if (start === null) start = t;
-				var p = Math.min((t - start) / 1800, 1);
-				fps.textContent = Math.round(60 + 60 * (1 - Math.pow(1 - p, 3))) + " FPS";
-				if (p >= 1) loop.remove(step);
-			};
-			loop.add(step);
-		}, { threshold: 0.6 });
-		fpsIO.observe(fps);
-	}
-
 	/* ---- game ticker built from the games grid ----
 	   Every pill is its own small element with its own transform animation, all
 	   started at the same moment. Small layers stay on the compositor in every
@@ -1164,62 +1180,6 @@
 			gy += (ty - gy) * 0.12;
 			glow.style.transform = "translate3d(" + gx.toFixed(1) + "px, " + gy.toFixed(1) + "px, 0)";
 		});
-	}
-
-	/* ---- word band: two crossing rows, speed follows scrolling ----
-	   Same idea as the ticker: two identical groups, each wider than the row,
-	   and the position wraps by exactly one group width. */
-	var band = $(".band[data-words]");
-	if (band) {
-		var words = band.dataset.words.split("|");
-		var rows = $$(".band-row", band).map(function (row, r) {
-			var track = document.createElement("div");
-			track.className = "band-track";
-			var list = r ? words.slice().reverse() : words;
-			var groups = [];
-			for (var g = 0; g < 2; g++) {
-				var group = document.createElement("div");
-				group.className = "band-group";
-				for (var rep = 0; rep < 3; rep++) {
-					list.forEach(function (w) {
-						var span = document.createElement("span");
-						span.className = "band-word";
-						span.appendChild(document.createTextNode(w));
-						var star = document.createElement("i");
-						star.textContent = String.fromCharCode(10022);
-						span.appendChild(star);
-						group.appendChild(span);
-					});
-				}
-				track.appendChild(group);
-				groups.push(group);
-			}
-			row.appendChild(track);
-			return { track: track, group: groups[0], x: 0, dir: r ? 1 : -1, gw: 0 };
-		});
-		var measureBand = function () { rows.forEach(function (row) { row.gw = row.group.offsetWidth; }); };
-		measureBand();
-		if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureBand);
-		window.addEventListener("resize", measureBand);
-		if (!reduceMotion && "IntersectionObserver" in window) {
-			var bandLast = window.scrollY, boost = 0, bandT = 0;
-			var tickBand = function (t) {
-				var dt = bandT ? Math.min(t - bandT, 50) : 16;
-				bandT = t;
-				var sy = window.scrollY;
-				boost = boost * 0.92 + Math.abs(sy - bandLast) * 0.2;
-				bandLast = sy;
-				rows.forEach(function (row) {
-					if (!row.gw) return;
-					row.x += row.dir * (0.04 + boost * 0.015) * dt;
-					row.x = ((row.x % row.gw) + row.gw) % row.gw; // always within one group
-					row.track.style.transform = "translate3d(" + (-row.x).toFixed(1) + "px, 0, 0)";
-				});
-			};
-			new IntersectionObserver(function (entries) {
-				if (entries[0].isIntersecting) { bandT = 0; loop.add(tickBand); } else { loop.remove(tickBand); }
-			}).observe(band);
-		}
 	}
 
 	/* ---- section headings: letters wave in the first time they are seen ---- */

@@ -13,8 +13,8 @@
 	<link rel="icon" href="/assets/images/icon-192.png" sizes="192x192" type="image/png">
 	<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 	<link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
-	<link rel="stylesheet" href="/assets/css/style.css?v=3">
-	<script src="/assets/js/main.js?v=3" defer></script>
+	<link rel="stylesheet" href="/assets/css/style.css?v=4">
+	<script src="/assets/js/main.js?v=4" defer></script>
 
 	<title>Page not found · Twintail Launcher</title>
 </head>
@@ -36,7 +36,13 @@
 				<a class="link" href="/#screenshots">Screenshots</a>
 				<a class="link" href="/#download">Download</a>
 				<a class="link" href="/#faq">FAQ</a>
-				<a class="link" href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener">GitHub</a>
+				<div class="dropdown">
+					<button class="link dropdown-toggle" type="button" aria-expanded="false" aria-controls="nav-community">Community<svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#chevron"/></svg></button>
+					<div class="dropdown-menu" id="nav-community">
+						<a href="https://github.com/TwintailTeam/TwintailLauncher" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#github"/></svg><span>GitHub<small>Source code and releases</small></span></a>
+						<a href="https://discord.gg/nDMJDwuj7s" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/images/icons.svg#discord"/></svg><span>Discord<small>Help, news and chat</small></span></a>
+					</div>
+				</div>
 			</nav>
 			<div class="nav-actions">
 				<a class="btn btn-primary btn-sm" href="/#download">Download</a>
